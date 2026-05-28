@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+venv/
+.venv/
+
+# Model artifacts - never commit trained models to git
+model/
+model.tar.gz
+build_staging/
+
+# Terraform state and secrets - never commit these
+*.tfstate
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl
+*.tfvars
+
+# AWS credentials - never commit these
+.aws/
+credentials
+
+# Misc
+.DS_Store
+*.log
+.pytest_cache/
+.claude/
