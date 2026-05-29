@@ -11,8 +11,11 @@ Manages all AWS resources for the MLOps pipeline.
 | SageMaker model | mlops-iris-model | References container image and model artifact |
 | SageMaker endpoint config | mlops-iris-endpoint-config | Defines serverless settings (2048 MB, max 5 concurrent) |
 | SageMaker endpoint | mlops-iris-endpoint | Live prediction endpoint |
+| SNS topic | mlops-iris-alerts | Notification channel for CloudWatch alarms |
+| CloudWatch alarm | mlops-iris-invocation-errors | Fires on any 5XX error from the endpoint |
+| CloudWatch dashboard | mlops-iris-dashboard | Shows Invocations, 5XX Errors, and Model Latency |
 
-SageMaker resources are only created when `model_data_url` is provided.
+SageMaker, SNS, and CloudWatch resources are only created when `model_data_url` is provided.
 
 ## Usage
 
@@ -42,3 +45,4 @@ Always run destroy at the end of each session to avoid idle charges.
 | project_name | mlops-iris | Prefix for all resource names |
 | model_data_url | "" | S3 URI of model artifact - leave empty to skip SageMaker resources |
 | sagemaker_image_uri | sklearn 1.2-1 | ECR image for inference container |
+| alert_email | ulyssedelepoulle@gmail.com | Email address for CloudWatch alarm notifications |
