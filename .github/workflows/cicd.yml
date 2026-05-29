@@ -50,10 +50,14 @@ jobs:
 
       - run: python scripts/package_model.py
 
-      - run: aws s3 cp model.tar.gz s3://${{ env.ARTIFACTS_BUCKET }}/model.tar.gz
-
-      - name: Terraform apply
+      - name: Terraform init and provision S3 + IAM
         working-directory: terraform
         run: |
           terraform init
-          terraform apply -auto-approve -var="model_data_url=s3://${{ env.ARTIFACTS_BUCKET }}/model.tar.gz"
+          terraform apply -auto-approve
+
+      - run: aws s3 cp model.tar.gz s3://${{ env.ARTIFACTS_BUCKET }}/model.tar.gz
+
+      - name: Terraform deploy SageMaker endpoint
+        working-directory: terraform
+        run: terraform apply -auto-approve -var="model_data_url=s3://${{ env.ARTIFACTS_BUCKET }}/model.tar.gz"
