@@ -118,10 +118,10 @@ resource "aws_sns_topic_subscription" "email" {
 resource "aws_cloudwatch_metric_alarm" "invocation_errors" {
   count               = var.model_data_url != "" ? 1 : 0
   alarm_name          = "${var.project_name}-invocation-errors"
-  alarm_description   = "SageMaker endpoint is returning errors"
+  alarm_description   = "SageMaker endpoint is returning 5XX errors"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1
-  metric_name         = "InvocationErrors"
+  metric_name         = "Invocation5XXErrors"
   namespace           = "AWS/SageMaker"
   period              = 60
   statistic           = "Sum"
@@ -129,8 +129,9 @@ resource "aws_cloudwatch_metric_alarm" "invocation_errors" {
   alarm_actions       = [aws_sns_topic.alerts[0].arn]
 
   dimensions = {
-    EndpointName = aws_sagemaker_endpoint.iris[0].name
-    VariantName  = "default"
+    EndpointName       = aws_sagemaker_endpoint.iris[0].name
+    EndpointConfigName = aws_sagemaker_endpoint_configuration.iris[0].name
+    VariantName        = "default"
   }
 }
 
@@ -148,7 +149,7 @@ resource "aws_cloudwatch_dashboard" "mlops" {
         height = 6
         properties = {
           title   = "Invocations"
-          metrics = [["AWS/SageMaker", "Invocations", "EndpointName", aws_sagemaker_endpoint.iris[0].name, "VariantName", "default"]]
+          metrics = [["AWS/SageMaker", "Invocations", "EndpointName", aws_sagemaker_endpoint.iris[0].name, "EndpointConfigName", aws_sagemaker_endpoint_configuration.iris[0].name, "VariantName", "default"]]
           period  = 60
           stat    = "Sum"
           region  = var.aws_region
@@ -162,8 +163,8 @@ resource "aws_cloudwatch_dashboard" "mlops" {
         width  = 8
         height = 6
         properties = {
-          title   = "Invocation Errors"
-          metrics = [["AWS/SageMaker", "InvocationErrors", "EndpointName", aws_sagemaker_endpoint.iris[0].name, "VariantName", "default"]]
+          title   = "5XX Errors"
+          metrics = [["AWS/SageMaker", "Invocation5XXErrors", "EndpointName", aws_sagemaker_endpoint.iris[0].name, "EndpointConfigName", aws_sagemaker_endpoint_configuration.iris[0].name, "VariantName", "default"]]
           period  = 60
           stat    = "Sum"
           region  = var.aws_region
@@ -178,7 +179,7 @@ resource "aws_cloudwatch_dashboard" "mlops" {
         height = 6
         properties = {
           title   = "Model Latency (microseconds)"
-          metrics = [["AWS/SageMaker", "ModelLatency", "EndpointName", aws_sagemaker_endpoint.iris[0].name, "VariantName", "default"]]
+          metrics = [["AWS/SageMaker", "ModelLatency", "EndpointName", aws_sagemaker_endpoint.iris[0].name, "EndpointConfigName", aws_sagemaker_endpoint_configuration.iris[0].name, "VariantName", "default"]]
           period  = 60
           stat    = "Average"
           region  = var.aws_region
