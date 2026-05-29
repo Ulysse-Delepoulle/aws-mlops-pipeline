@@ -21,3 +21,9 @@ variable "sagemaker_image_uri" {
   type        = string
   default     = "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-scikit-learn:1.2-1-cpu-py3"
 }
+
+variable "alert_email" {
+  description = "Email address for CloudWatch alarm notifications"
+  type        = string
+  default     = "ulyssedelepoulle@gmail.com"
+}

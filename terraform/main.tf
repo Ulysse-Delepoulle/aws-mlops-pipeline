@@ -99,3 +99,92 @@ resource "aws_sagemaker_endpoint" "iris" {
   name                 = "${var.project_name}-endpoint"
   endpoint_config_name = aws_sagemaker_endpoint_configuration.iris[0].name
 }
+
+# ------------------------------------------------------------------
+# CloudWatch monitoring - alarm, email notifications, dashboard
+# ------------------------------------------------------------------
+resource "aws_sns_topic" "alerts" {
+  count = var.model_data_url != "" ? 1 : 0
+  name  = "${var.project_name}-alerts"
+}
+
+resource "aws_sns_topic_subscription" "email" {
+  count     = var.model_data_url != "" ? 1 : 0
+  topic_arn = aws_sns_topic.alerts[0].arn
+  protocol  = "email"
+  endpoint  = var.alert_email
+}
+
+resource "aws_cloudwatch_metric_alarm" "invocation_errors" {
+  count               = var.model_data_url != "" ? 1 : 0
+  alarm_name          = "${var.project_name}-invocation-errors"
+  alarm_description   = "SageMaker endpoint is returning errors"
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 1
+  metric_name         = "InvocationErrors"
+  namespace           = "AWS/SageMaker"
+  period              = 60
+  statistic           = "Sum"
+  threshold           = 0
+  alarm_actions       = [aws_sns_topic.alerts[0].arn]
+
+  dimensions = {
+    EndpointName = aws_sagemaker_endpoint.iris[0].name
+    VariantName  = "default"
+  }
+}
+
+resource "aws_cloudwatch_dashboard" "mlops" {
+  count          = var.model_data_url != "" ? 1 : 0
+  dashboard_name = "${var.project_name}-dashboard"
+
+  dashboard_body = jsonencode({
+    widgets = [
+      {
+        type   = "metric"
+        x      = 0
+        y      = 0
+        width  = 8
+        height = 6
+        properties = {
+          title   = "Invocations"
+          metrics = [["AWS/SageMaker", "Invocations", "EndpointName", aws_sagemaker_endpoint.iris[0].name, "VariantName", "default"]]
+          period  = 60
+          stat    = "Sum"
+          region  = var.aws_region
+          view    = "timeSeries"
+        }
+      },
+      {
+        type   = "metric"
+        x      = 8
+        y      = 0
+        width  = 8
+        height = 6
+        properties = {
+          title   = "Invocation Errors"
+          metrics = [["AWS/SageMaker", "InvocationErrors", "EndpointName", aws_sagemaker_endpoint.iris[0].name, "VariantName", "default"]]
+          period  = 60
+          stat    = "Sum"
+          region  = var.aws_region
+          view    = "timeSeries"
+        }
+      },
+      {
+        type   = "metric"
+        x      = 16
+        y      = 0
+        width  = 8
+        height = 6
+        properties = {
+          title   = "Model Latency (microseconds)"
+          metrics = [["AWS/SageMaker", "ModelLatency", "EndpointName", aws_sagemaker_endpoint.iris[0].name, "VariantName", "default"]]
+          period  = 60
+          stat    = "Average"
+          region  = var.aws_region
+          view    = "timeSeries"
+        }
+      }
+    ]
+  })
+}
