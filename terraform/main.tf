@@ -1,4 +1,10 @@
 terraform {
+  backend "s3" {
+    bucket = "mlops-iris-tfstate-351090596757"
+    key    = "terraform.tfstate"
+    region = "us-east-1"
+  }
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"

@@ -15,7 +15,6 @@ build_staging/
 *.tfstate
 *.tfstate.backup
 .terraform/
-.terraform.lock.hcl
 *.tfvars
 
 # AWS credentials - never commit these
